@@ -14,6 +14,7 @@ export function useGameSession() {
 
   const [socketId, setSocketId] = useState('');
   const [name, setName] = useState<string>(() => localStorage.getItem('playerName') || '');
+  const [gender, setGender] = useState<'male' | 'female'>(() => (localStorage.getItem('playerGender') as 'male' | 'female') || 'male');
   const [joinCode, setJoinCode] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [screen, setScreen] = useState<AppScreen>('home');
@@ -75,6 +76,11 @@ export function useGameSession() {
     localStorage.setItem('playerName', value);
   };
 
+  const handleGenderChange = (value: 'male' | 'female') => {
+    setGender(value);
+    localStorage.setItem('playerGender', value);
+  };
+
   const createRoom = () => {
     if (!name.trim()) {
       window.alert('Please enter your name first!');
@@ -122,6 +128,8 @@ export function useGameSession() {
   return {
     name,
     setName: handleNameChange,
+    gender,
+    setGender: handleGenderChange,
     joinCode,
     setJoinCode,
     roomCode,

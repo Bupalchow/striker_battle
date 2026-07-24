@@ -7,6 +7,8 @@ export default function App() {
   const {
     name,
     setName,
+    gender,
+    setGender,
     joinCode,
     setJoinCode,
     roomCode,
@@ -26,8 +28,10 @@ export default function App() {
       <HomeScreen
         name={name}
         joinCode={joinCode}
+        gender={gender}
         onNameChange={setName}
         onJoinCodeChange={setJoinCode}
+        onGenderChange={setGender}
         onCreateRoom={createRoom}
         onJoinRoom={joinRoom}
       />
