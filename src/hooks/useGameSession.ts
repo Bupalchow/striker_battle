@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 
 import type { Direction, GameState } from '../types';
+import { soundEngine } from '../lib/sound';
 
 const SOCKET_URL = 'http://localhost:3001';
 
@@ -30,6 +31,13 @@ export function useGameSession() {
     const handleRoomCreated = (code: string) => {
       setRoomCode(code);
       setScreen('lobby');
+      soundEngine.playClick();
+    };
+
+    const handleGameStart = (state: GameState) => {
+      setGameState(state);
+      setScreen('game');
+      soundEngine.playWhistle();
     };
 
     const handleGameState = (state: GameState) => {
@@ -48,14 +56,14 @@ export function useGameSession() {
 
     socket.on('connect', handleConnect);
     socket.on('room_created', handleRoomCreated);
-    socket.on('game_start', handleGameState);
+    socket.on('game_start', handleGameStart);
     socket.on('game_state', handleGameState);
     socket.on('error', handleError);
 
     return () => {
       socket.off('connect', handleConnect);
       socket.off('room_created', handleRoomCreated);
-      socket.off('game_start', handleGameState);
+      socket.off('game_start', handleGameStart);
       socket.off('game_state', handleGameState);
       socket.off('error', handleError);
       socket.disconnect();
@@ -69,7 +77,7 @@ export function useGameSession() {
 
   const createRoom = () => {
     if (!name.trim()) {
-      window.alert('Enter your name first!');
+      window.alert('Please enter your name first!');
       return;
     }
 
@@ -78,7 +86,7 @@ export function useGameSession() {
 
   const joinRoom = () => {
     if (!name.trim() || !joinCode.trim()) {
-      window.alert('Enter name and code!');
+      window.alert('Please enter your name and room code!');
       return;
     }
 
@@ -86,7 +94,7 @@ export function useGameSession() {
   };
 
   const chooseDirection = (direction: Direction) => {
-    if (!gameState || gameState.phase === 'finished') {
+    if (!gameState || gameState.phase === 'finished' || gameState.isRevealing) {
       return;
     }
 
@@ -95,6 +103,20 @@ export function useGameSession() {
       roomCode: gameState.roomCode,
       direction,
     });
+  };
+
+  const restartMatch = () => {
+    if (!gameState) return;
+    soundEngine.playWhistle();
+    socketRef.current?.emit('restart_match', { roomCode: gameState.roomCode });
+  };
+
+  const leaveRoom = () => {
+    setScreen('home');
+    setGameState(null);
+    setRoomCode('');
+    setMyChoice(null);
+    window.history.replaceState({}, document.title, window.location.pathname);
   };
 
   return {
@@ -110,5 +132,7 @@ export function useGameSession() {
     createRoom,
     joinRoom,
     chooseDirection,
+    restartMatch,
+    leaveRoom,
   };
 }

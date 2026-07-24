@@ -32,12 +32,12 @@ export function registerSocketHandlers(io) {
       const room = getRoom(roomCode);
 
       if (!room || room.players.length !== 1) {
-        socket.emit('error', 'Room full or invalid code');
+        socket.emit('error', 'Room is full or room code is invalid');
         return;
       }
 
       room.players.push({ id: socket.id, name, score: 0 });
-      room.message = `${room.players[1].name} joined. The match is starting.`;
+      room.message = `${room.players[1].name} joined! The match is starting.`;
 
       socket.join(roomCode);
       io.to(roomCode).emit('game_start', buildPublicState(room));
@@ -51,6 +51,18 @@ export function registerSocketHandlers(io) {
       }
 
       submitDirection(io, roomCode, socket.id, direction);
+    });
+
+    socket.on('restart_match', ({ roomCode }) => {
+      const room = getRoom(roomCode);
+
+      if (!room || room.players.length < 2) {
+        socket.emit('error', 'Cannot restart room');
+        return;
+      }
+
+      room.message = 'Rematch started!';
+      startMatch(io, roomCode, room);
     });
 
     socket.on('request_state', ({ roomCode }) => {
@@ -68,7 +80,7 @@ export function registerSocketHandlers(io) {
         return;
       }
 
-      io.to(room.roomCode).emit('error', 'A player disconnected. The room was closed.');
+      io.to(room.roomCode).emit('error', 'A player disconnected. Room closed.');
       deleteRoom(room.roomCode);
     });
   });

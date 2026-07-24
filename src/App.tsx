@@ -17,6 +17,8 @@ export default function App() {
     createRoom,
     joinRoom,
     chooseDirection,
+    restartMatch,
+    leaveRoom,
   } = useGameSession();
 
   if (screen === 'home') {
@@ -43,6 +45,8 @@ export default function App() {
         playerId={socketId}
         selectedDirection={myChoice}
         onChooseDirection={chooseDirection}
+        onRestartMatch={restartMatch}
+        onLeaveRoom={leaveRoom}
       />
     );
   }

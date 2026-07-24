@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
 export function useCountdown(endTimeMs: number | null) {
-  const [secondsRemaining, setSecondsRemaining] = useState(0);
+  const [secondsRemaining, setSecondsRemaining] = useState(() =>
+    endTimeMs ? Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000)) : 0
+  );
 
   useEffect(() => {
     if (!endTimeMs) {
-      setSecondsRemaining(0);
       return;
     }
 
@@ -15,11 +16,10 @@ export function useCountdown(endTimeMs: number | null) {
     };
 
     update();
-
     const timerId = window.setInterval(update, 250);
 
     return () => window.clearInterval(timerId);
   }, [endTimeMs]);
 
-  return secondsRemaining;
+  return endTimeMs ? secondsRemaining : 0;
 }
